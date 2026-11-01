@@ -163,8 +163,10 @@ function setupEditor() {
       pyodideInstance.setStdout({batched: text => { output.textContent += `${text}\n`; }});
       pyodideInstance.setStderr({batched: text => { output.textContent += `${text}\n`; }});
       output.textContent = '';
-      const result = await pyodideInstance.runPythonAsync(editor.value);
-      if (result !== undefined) output.textContent += String(result);
+      const resultText = LearnPythonRuntime.consumeRuntimeResult(
+        await pyodideInstance.runPythonAsync(editor.value)
+      );
+      if (resultText !== null) output.textContent += resultText;
       if (!output.textContent) output.textContent = 'Code finished successfully (no output).';
     } catch (error) {
       output.classList.add('output-error'); output.textContent = error.message || String(error);

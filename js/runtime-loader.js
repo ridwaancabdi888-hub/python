@@ -23,7 +23,23 @@
     };
   }
 
-  const helpers = { createRetryableLoader };
+  function consumeRuntimeResult(result) {
+    if (result === undefined) return null;
+
+    try {
+      return String(result);
+    } finally {
+      if (result !== null && typeof result.destroy === 'function') {
+        try {
+          result.destroy();
+        } catch {
+          // Cleanup errors must not hide a successful Python result.
+        }
+      }
+    }
+  }
+
+  const helpers = { consumeRuntimeResult, createRetryableLoader };
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   globalScope.LearnPythonRuntime = helpers;
 }(typeof globalThis !== 'undefined' ? globalThis : window));
