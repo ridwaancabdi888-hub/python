@@ -4,6 +4,7 @@ const savedProgress = LearnPythonStorage.parseStringArray(storage.get(STORAGE_KE
 const lessonIds = new Set(LESSONS.map(lesson => lesson.id));
 const completedLessons = new Set(savedProgress.filter(id => lessonIds.has(id)));
 let pyodideInstance = null;
+let sidebarController = null;
 const loadPyodideRuntime = LearnPythonRuntime.createRetryableLoader(() => new Promise((resolve, reject) => {
   const script = document.createElement('script');
   script.src = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';
@@ -130,13 +131,8 @@ function setupTheme() {
   });
 }
 
-function openSidebar() {
-  byId('sidebar').classList.add('open'); byId('sidebar-scrim').classList.add('show');
-  byId('menu-toggle').setAttribute('aria-expanded','true');
-}
 function closeSidebar() {
-  byId('sidebar').classList.remove('open'); byId('sidebar-scrim').classList.remove('show');
-  byId('menu-toggle').setAttribute('aria-expanded','false');
+  sidebarController?.close();
 }
 
 function setupEditor() {
@@ -198,10 +194,15 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  sidebarController = LearnPythonSidebar.createSidebarController({
+    sidebar: byId('sidebar'),
+    scrim: byId('sidebar-scrim'),
+    toggle: byId('menu-toggle'),
+    mediaQuery: window.matchMedia('(max-width: 1000px)'),
+    document
+  });
   setupTheme(); renderNavigation(); renderOverview(); updateProgress(); renderProjects(); createQuiz(); setupEditor(); route();
   byId('year').textContent = new Date().getFullYear();
-  byId('menu-toggle').addEventListener('click', () => byId('sidebar').classList.contains('open') ? closeSidebar() : openSidebar());
-  byId('sidebar-scrim').addEventListener('click', closeSidebar);
   byId('modal-close').addEventListener('click', () => byId('project-modal').close());
   byId('project-modal').addEventListener('click', event => { if (event.target === byId('project-modal')) byId('project-modal').close(); });
   window.addEventListener('hashchange', route);
