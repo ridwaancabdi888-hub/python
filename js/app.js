@@ -182,10 +182,19 @@ function openProject(id) {
   window.Prism?.highlightAllUnder(byId('project-modal-content'));
 }
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const copy = event.target.closest('.copy-code');
   if (copy) {
-    navigator.clipboard.writeText(copy.closest('.code-example').querySelector('code').textContent).then(() => { copy.textContent='Copied!'; showToast('Code copied to clipboard'); window.setTimeout(()=>copy.textContent='Copy code',1300); });
+    const originalLabel = copy.textContent;
+    const code = copy.closest('.code-example').querySelector('code').textContent;
+    copy.disabled = true;
+    const copied = await LearnPythonClipboard.copyText(navigator.clipboard, code);
+    copy.textContent = copied ? 'Copied!' : 'Copy failed';
+    showToast(copied ? 'Code copied to clipboard' : 'Copy failed — select the code and copy it manually');
+    window.setTimeout(() => {
+      copy.textContent = originalLabel;
+      copy.disabled = false;
+    }, 1300);
   }
   const complete = event.target.closest('[data-complete]');
   if (complete) toggleComplete(complete.dataset.complete);
