@@ -149,21 +149,39 @@ function setupEditor() {
   });
   byId('reset-code').addEventListener('click', () => { editor.value = sample; output.textContent = 'Editor reset.'; });
   byId('clear-output').addEventListener('click', () => { output.textContent = ''; output.classList.remove('output-error'); });
+  const runProgram = LearnPythonPlayground.createPlaygroundRunner({
+    loadRuntime: async () => {
+      if (!pyodideInstance) pyodideInstance = await loadPyodideRuntime();
+      return pyodideInstance;
+    },
+    askForInput: message => window.prompt(message, '')
+  });
+  const showError = text => {
+    const error = document.createElement('span');
+    error.className = 'output-error';
+    error.textContent = text;
+    output.append(error);
+  };
   byId('run-code').addEventListener('click', async () => {
     const button = byId('run-code');
     button.disabled = true; output.classList.remove('output-error'); output.textContent = 'Loading Python runtime…';
+    let started = false;
     try {
-      if (!pyodideInstance) {
-        pyodideInstance = await loadPyodideRuntime();
+      const result = await runProgram(editor.value, {
+        onOutput: text => {
+          if (!started) { started = true; output.textContent = ''; }
+          output.append(text);
+        }
+      });
+      if (!started) output.textContent = '';
+      if (result.ok) {
+        if (result.value !== null) output.append(result.value);
+        if (!output.textContent) output.textContent = 'Code finished successfully (no output).';
+      } else {
+        // Keep everything the program printed before it failed.
+        if (output.textContent && !output.textContent.endsWith('\n')) output.append('\n');
+        showError(result.error);
       }
-      pyodideInstance.setStdout({batched: text => { output.textContent += `${text}\n`; }});
-      pyodideInstance.setStderr({batched: text => { output.textContent += `${text}\n`; }});
-      output.textContent = '';
-      const resultText = LearnPythonRuntime.consumeRuntimeResult(
-        await pyodideInstance.runPythonAsync(editor.value)
-      );
-      if (resultText !== null) output.textContent += resultText;
-      if (!output.textContent) output.textContent = 'Code finished successfully (no output).';
     } catch (error) {
       output.classList.add('output-error'); output.textContent = error.message || String(error);
     } finally { button.disabled = false; }
