@@ -297,7 +297,7 @@ print("Today is", today)`
     content:`<h2>Persist information</h2><p>Opening with <code>"r"</code> reads, <code>"w"</code> replaces, and <code>"a"</code> appends. The <code>with</code> statement closes a file automatically, even if an error occurs.</p>`,
     code:`# Write a file
 with open("notes.txt", "w", encoding="utf-8") as file:
-    file.write("Practice Python every day.\n")
+    file.write("Practice Python every day.\\n")
 
 # Read it back
 with open("notes.txt", "r", encoding="utf-8") as file:
@@ -308,7 +308,7 @@ print(content)`,
     solution:`goals = ["Learn functions", "Build a project", "Practice daily"]
 with open("goals.txt", "a", encoding="utf-8") as file:
     for goal in goals:
-        file.write(goal + "\n")
+        file.write(goal + "\\n")
 with open("goals.txt", encoding="utf-8") as file:
     print(file.read())`
   },
@@ -421,7 +421,7 @@ def show_tasks():
         print(f"{index}. [{mark}] {task['title']}")
 
 while True:
-    print("\n1. View  2. Add  3. Complete  4. Exit")
+    print("\\n1. View  2. Add  3. Complete  4. Exit")
     choice = input("Choose: ")
     if choice == "1":
         show_tasks()
