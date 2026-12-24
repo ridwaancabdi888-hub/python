@@ -387,7 +387,7 @@ const PROJECTS = [
 
 try:
     first = float(input("First number: "))
-    operator = input("Operation (+, -, *, /): ")
+    operator = input("Operation (+, -, *, /): ").strip()
     second = float(input("Second number: "))
     print("Result:", calculate(first, operator, second))
 except ValueError:
@@ -401,6 +401,9 @@ print("I picked a number from 1 to 100.")
 while True:
     try:
         guess = int(input("Your guess: "))
+        if not 1 <= guess <= 100:
+            print("Pick a number from 1 to 100.")
+            continue
         attempts += 1
         if guess < secret:
             print("Higher!")
@@ -431,8 +434,12 @@ while True:
         show_tasks()
         try:
             number = int(input("Task number: "))
+        except ValueError:
+            number = 0
+        # tasks[-1] is the last task, so 0 or a negative number must be refused here.
+        if 1 <= number <= len(tasks):
             tasks[number - 1]["done"] = True
-        except (ValueError, IndexError):
+        else:
             print("Invalid task number.")
     elif choice == "4":
         break`},
